@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kviz – Povijest i sklopovi računala</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f6f8fc;
+    color: #222;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 30px;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 25px;
+    display: none;
+  }
+  h1 { text-align: center; color: #2a4d9b; }
+  .question { font-size: 1.2em; margin-bottom: 15px; }
+  .answers button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+    font-size: 1em;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #f3f3f3;
+    transition: 0.2s;
+  }
+  .answers button:hover { background: #e7e7e7; }
+  .answers button.correct { background: #c8f7c5; border-color: #4CAF50; }
+  .answers button.wrong { background: #f8c8c8; border-color: #f44336; }
+  #next-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1em;
+    background: #2a4d9b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: none;
+  }
+  #next-btn:hover { background: #1e3e83; }
+  #score { text-align: center; font-size: 1.3em; margin-top: 20px; }
+  .grade { font-size: 1.5em; margin-top: 10px; font-weight: bold; }
+  #intro {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  #intro input {
+    padding: 10px;
+    font-size: 16px;
+    width: 60%;
+    margin-bottom: 10px;
+  }
+  #intro button {
+    padding: 10px 20px;
+    background-color: #2a4d9b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #intro button:hover {
+    background-color: #1e3e83;
+  }
+</style>
+</head>
+<body>
+
+  <div id="intro">
+    <h1>Kviz: Povijest i sklopovi računala</h1>
+    <p>Upiši svoje ime i prezime prije početka kviza:</p>
+    <input type="text" id="studentName" placeholder="Ime i prezime">
+    <br>
+    <button onclick="beginQuiz()">Započni kviz</button>
+  </div>
+
+  <div class="quiz-container">
+    <div id="question-container">
+      <div class="question" id="question"></div>
+      <div class="answers" id="answer-buttons"></div>
+      <button id="next-btn">Sljedeće pitanje</button>
+    </div>
+    <div id="score"></div>
+  </div>
+
+<script defer>
+const questions = [
+  { question: "Prvu mehaničku napravu za računanje, 'Analitički stroj', osmislio je:", answers: ["John von Neumann", "Alan Turing", "Charles Babbage", "Konrad Zuse"], correct: 2 },
+  { question: "Prva generacija računala koristila je:", answers: ["Elektronske cijevi", "Tranzistore", "Integrirane sklopove", "Mikroprocesore"], correct: 0 },
+  { question: "Druga generacija računala uvela je:", answers: ["Elektronske cijevi", "Tranzistore", "Umjetnu inteligenciju", "Optičke procesore"], correct: 1 },
+  { question: "Treća generacija računala temelji se na:", answers: ["Relejnim sklopovima", "Tranzistorima", "Integriranim sklopovima (IC)", "Kvantnim čipovima"], correct: 2 },
+  { question: "Četvrtu generaciju računala obilježava:", answers: ["Mikroprocesor", "Optička vlakna", "Transistor", "Povezanost na internet"], correct: 0 },
+  { question: "Peta generacija računala povezuje se s razvojem:", answers: ["Integriranih sklopova", "Umjetne inteligencije", "Elektronskih cijevi", "Magnetnih traka"], correct: 1 },
+  { question: "Tko je tvorac koncepta pohranjivanja programa u memoriju računala?", answers: ["John von Neumann", "Ada Lovelace", "Charles Babbage", "Steve Jobs"], correct: 0 },
+  { question: "Prvi elektronički računalni sustav bio je:", answers: ["ENIAC", "UNIVAC", "IBM 701", "EDVAC"], correct: 0 },
+  { question: "Ada Lovelace poznata je kao:", answers: ["Prva programerka", "Izumiteljica tranzistora", "Konstruktorica ENIAC-a", "Osnivačica Microsofta"], correct: 0 },
+  { question: "Prvi mehanički kalkulator razvio je:", answers: ["Charles Babbage", "John Napier", "Blaise Pascal", "Alan Turing"], correct: 2 }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let student = "";
+
+const questionElement = document.getElementById("question");
+const answerButtons = document.getElementById("answer-buttons");
+const nextButton = document.getElementById("next-btn");
+const scoreContainer = document.getElementById("score");
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function beginQuiz() {
+  student = document.getElementById("studentName").value.trim();
+  if (student === "") {
+    alert("Molimo upiši ime i prezime prije početka kviza!");
+    return;
+  }
+  document.getElementById("intro").style.display = "none";
+  document.querySelector(".quiz-container").style.display = "block";
+  startQuiz();
+}
+
+function startQuiz() {
+  currentQuestionIndex = 0;
+  score = 0;
+  shuffle(questions);
+  nextButton.textContent = "Sljedeće pitanje";
+  scoreContainer.innerHTML = "";
+  showQuestion();
+}
+
+function showQuestion() {
+  resetState();
+  const currentQuestion = questions[currentQuestionIndex];
+  questionElement.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+  currentQuestion.answers.forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.textContent = answer;
+    button.addEventListener("click", () => selectAnswer(index));
+    answerButtons.appendChild(button);
+  });
+}
+
+function resetState() {
+  nextButton.style.display = "none";
+  while (answerButtons.firstChild) {
+    answerButtons.removeChild(answerButtons.firstChild);
+  }
+}
+
+function selectAnswer(index) {
+  const correct = questions[currentQuestionIndex].correct;
+  const buttons = answerButtons.querySelectorAll("button");
+
+  buttons.forEach((button, i) => {
+    if (i === correct) button.classList.add("correct");
+    if (i === index && index !== correct) button.classList.add("wrong");
+    button.disabled = true;
+  });
+
+  if (index === correct) score++;
+  nextButton.style.display = "block";
+}
+
+nextButton.addEventListener("click", () => {
+  currentQuestionIndex++;
+  if (currentQuestionIndex < questions.length) showQuestion();
+  else showScore();
+});
+
+function showScore() {
+  resetState();
+  questionElement.textContent = "Kviz završen!";
+  let grade;
+  if (score >= 9) grade = "Odlično (5)";
+  else if (score >= 7) grade = "Vrlo dobro (4)";
+  else if (score >= 5) grade = "Dobro (3)";
+  else if (score >= 3) grade = "Dovoljno (2)";
+  else grade = "Nedovoljno (1)";
+
+  scoreContainer.innerHTML = `
+    <p>${student}, točno si odgovorio/la na <strong>${score}</strong> od <strong>${questions.length}</strong> pitanja.</p>
+    <p class="grade">Ocjena: ${grade}</p>
+  `;
+
+  nextButton.textContent = "Ponovi kviz";
+  nextButton.style.display = "block";
+  nextButton.onclick = startQuiz;
+}
+</script>
+</body>
+</html>
